@@ -1,0 +1,62 @@
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { useEffect } from 'react';
+import { useColorScheme } from 'react-native';
+
+import { Button, ErrorText, Screen } from '@/components/form';
+import { SessionProvider, useSession } from '@/lib/session';
+
+SplashScreen.preventAutoHideAsync();
+
+export default function RootLayout() {
+  const colorScheme = useColorScheme();
+  return (
+    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+      <SessionProvider>
+        <Screens />
+      </SessionProvider>
+    </ThemeProvider>
+  );
+}
+
+function Screens() {
+  const { status, error, reload } = useSession();
+
+  useEffect(() => {
+    if (status !== 'loading') SplashScreen.hideAsync();
+  }, [status]);
+
+  if (status === 'loading') return null;
+  if (status === 'error') {
+    return (
+      <Screen>
+        <ErrorText>{error}</ErrorText>
+        <Button title="Try again" onPress={reload} />
+      </Screen>
+    );
+  }
+
+  // A guard decides which screens can open. When it changes, for example after
+  // signing in, Expo Router moves to a screen that is allowed.
+  return (
+    <Stack>
+      <Stack.Protected guard={status === 'ready'}>
+        <Stack.Screen name="index" options={{ title: 'Groups' }} />
+        <Stack.Screen name="new-group" options={{ title: 'New group' }} />
+        <Stack.Screen name="group/[id]/index" options={{ title: '' }} />
+        <Stack.Screen name="group/[id]/members" options={{ title: 'Members' }} />
+        <Stack.Screen name="group/[id]/new-idea" options={{ title: 'New idea' }} />
+        <Stack.Screen name="profile" options={{ title: 'Profile' }} />
+        <Stack.Screen name="join/index" options={{ title: 'Join a group' }} />
+      </Stack.Protected>
+      <Stack.Protected guard={status === 'signedOut'}>
+        <Stack.Screen name="sign-in" options={{ title: 'Sign in' }} />
+      </Stack.Protected>
+      <Stack.Protected guard={status === 'needsName'}>
+        <Stack.Screen name="your-name" options={{ title: 'Your name' }} />
+      </Stack.Protected>
+      {/* Always open, so an invite tapped while signed out can be remembered. */}
+      <Stack.Screen name="join/[code]" options={{ title: 'Join a group' }} />
+    </Stack>
+  );
+}

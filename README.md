@@ -1,0 +1,33 @@
+# Group plans
+
+A private iOS app where friends suggest things to do, opt in secretly, and hear about a plan
+only once enough of them are in. `spec.md` has the full description and build order.
+Built so far: sign-in, groups and invites (step 1), posting ideas and the feed (step 2).
+
+## Run it
+
+You need a Mac with Apple silicon, Xcode and Node 22.13 or later.
+
+```sh
+npm install
+cp .env.example .env.local   # first time only
+npm run db:start             # local Supabase: no account or Docker needed
+npm run ios                  # builds the app and opens the simulator; slow the first time
+```
+
+After that, `npm start` is enough unless a package with native code or `app.json` changes.
+
+- `npm run inbox` opens the fake inbox that catches sign-in emails.
+- `npx supabase migration up` adds new tables after an update and keeps your data.
+- `npm run db:stop` stops the backend and keeps its data. `npm run db:reset` erases the data.
+
+## Check it
+
+`npm test` (needs the backend running), `npm run typecheck` and `npm run lint`.
+
+## Where things are
+
+- `src/app` – screens; the file path is the route
+- `src/lib`, `src/components` – shared code
+- `supabase/migrations` – tables, access rules and server functions
+- `tests` – checks privacy, invites and ideas through the same API the app uses

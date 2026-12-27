@@ -1,0 +1,23 @@
+const messages: [match: string, message: string][] = [
+  ['invite_invalid', 'This invite has expired or isn’t valid. Ask your friend for a new one.'],
+  ['not_a_member', 'You’re not in this group any more.'],
+  ['not_the_owner', 'Only the group’s owner can do that.'],
+  ['not_your_idea', 'This idea is no longer there.'],
+  ['slot_count', 'Add between 1 and 10 times.'],
+  ['slot_time', 'One of the times has already passed. Remove it and try again.'],
+  ['Token has expired or is invalid', 'That code is wrong or has expired.'],
+  ['Unable to validate email', 'That doesn’t look like an email address.'],
+  ['rate limit', 'Too many tries. Wait a while, then try again.'],
+  ['For security purposes', 'Wait a moment before asking for another code.'],
+  ['Network request failed', 'Can’t connect. Check your internet and try again.'],
+  ['fetch', 'Can’t connect. Check your internet and try again.'],
+];
+
+/** Turns a Supabase error into something a person can act on. */
+export function errorMessage(error: unknown): string {
+  const text =
+    error && typeof error === 'object' && 'message' in error ? String(error.message) : '';
+  const found = messages.find(([match]) => text.toLowerCase().includes(match.toLowerCase()));
+  if (!found) console.warn('Unexpected error:', text);
+  return found?.[1] ?? 'Something went wrong. Please try again.';
+}
