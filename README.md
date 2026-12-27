@@ -33,4 +33,6 @@ After that, `npm start` is enough unless a package with native code or `app.json
 - `src/app` – screens; the file path is the route
 - `src/lib`, `src/components` – shared code
 - `supabase/migrations` – tables, access rules and server functions
+- `website` – the invite page at tacetplans.com. `npm run website` previews it and
+  `npm run website:deploy` publishes it
 - `tests` – checks privacy, invites, ideas and plans through the same API the app uses

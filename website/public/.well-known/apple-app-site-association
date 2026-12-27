@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["3JD3RB6ZJ4.com.ryanhumphrey.tacet"],
+        "components": [{ "/": "/join/*", "comment": "Invite links" }]
+      }
+    ]
+  }
+}

@@ -1,4 +1,5 @@
-export const inviteLink = (code: string) => `tacet://join/${code}`;
+/** Opens the app if it's installed, otherwise the page in website/. */
+export const inviteLink = (code: string) => `https://tacetplans.com/join/${code}`;
 
 /** Accepts a whole invite link or just the code, with any spacing or case. */
 export function parseInvite(text: string): string {

@@ -51,3 +51,6 @@ example
 
 # hosted database password
 /supabase/*.local
+
+# Cloudflare tool
+.wrangler/

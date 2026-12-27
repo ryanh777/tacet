@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from 'vitest';
 
-import { parseInvite } from '@/lib/invite-code';
+import { inviteLink, parseInvite } from '@/lib/invite-code';
 import { createUser, errorOf, getInvite, ok, removeUsers, sql, type TestUser } from './helpers';
 
 let ana: TestUser, ben: TestUser, cat: TestUser, nameless: TestUser;
@@ -113,6 +113,7 @@ test('names are required, and blank ones are refused', async () => {
 
 test('the app understands a link or a code, however it’s typed', () => {
   for (const text of [
+    inviteLink('ABCD2345WXYZ'),
     'tacet://join/ABCD2345WXYZ',
     ' abcd2345wxyz ',
     'ABCD 2345 WXYZ',

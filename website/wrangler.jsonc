@@ -1,0 +1,13 @@
+// The public page at tacetplans.com: invite links and the file that lets iOS open them in the app.
+{
+  "name": "tacet-website",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    // /join/CODE has no file of its own, so it gets index.html, which reads the code.
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [{ "pattern": "tacetplans.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

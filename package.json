@@ -51,6 +51,8 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset --local",
     "inbox": "open http://127.0.0.1:54324",
+    "website": "cd website && npx wrangler@4.172.1 dev",
+    "website:deploy": "cd website && npx wrangler@4.172.1 deploy",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint"

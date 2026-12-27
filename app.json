@@ -9,7 +9,11 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.ryanhumphrey.tacet"
+      "bundleIdentifier": "com.ryanhumphrey.tacet",
+      "appleTeamId": "3JD3RB6ZJ4",
+      "associatedDomains": [
+        "applinks:tacetplans.com"
+      ]
     },
     "plugins": [
       "expo-router",
