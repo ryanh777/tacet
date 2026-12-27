@@ -8,11 +8,13 @@ const messages: [match: string, message: string][] = [
   ['slot_gone', 'One of those times has passed. Pick again.'],
   ['slot_count', 'Add between 1 and 10 times.'],
   ['slot_time', 'One of the times has already passed. Remove it and try again.'],
+  ['too_many_interests', 'Keep it to 30 interests, each up to 50 characters.'],
   ['Token has expired or is invalid', 'That code is wrong or has expired.'],
   ['Unable to validate email', 'That doesn’t look like an email address.'],
   ['rate limit', 'Too many tries. Wait a while, then try again.'],
   ['For security purposes', 'Wait a moment before asking for another code.'],
   ['Network request failed', 'Can’t connect. Check your internet and try again.'],
+  ['timed out', 'Can’t connect. Check your internet and try again.'],
   ['fetch', 'Can’t connect. Check your internet and try again.'],
 ];
 

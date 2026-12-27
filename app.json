@@ -25,7 +25,8 @@
           "imageWidth": 76
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": true,
@@ -33,6 +34,12 @@
     },
     "platforms": [
       "ios"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "f26cff2f-f3a5-4a4b-8af6-5b23363ba8b5"
+      }
+    },
+    "owner": "ryanh777"
   }
 }

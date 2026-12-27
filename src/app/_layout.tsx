@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { Button, ErrorText, Screen } from '@/components/form';
+import { useNotifications } from '@/lib/push';
 import { SessionProvider, useSession } from '@/lib/session';
 
 SplashScreen.preventAutoHideAsync();
@@ -20,7 +21,8 @@ export default function RootLayout() {
 }
 
 function Screens() {
-  const { status, error, reload } = useSession();
+  const { status, error, userId, reload } = useSession();
+  useNotifications(status === 'ready', userId);
 
   useEffect(() => {
     if (status !== 'loading') SplashScreen.hideAsync();

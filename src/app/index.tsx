@@ -9,6 +9,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useOnFocus } from '@/hooks/use-on-focus';
 import { errorMessage } from '@/lib/errors';
+import { usePermission } from '@/lib/push';
 import { clearPendingInvite, getPendingInvite } from '@/lib/pending-invite';
 import { supabase } from '@/lib/supabase';
 
@@ -18,6 +19,8 @@ export default function Groups() {
   const [groups, setGroups] = useState<Group[] | null>(null);
   const [invite, setInvite] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const { permission, turnOn } = usePermission();
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.from('groups').select('id, name').order('name');
@@ -62,6 +65,14 @@ export default function Groups() {
       />
       {groups && groups.length > 0 && (
         <Button title="All plans" onPress={() => router.push('/plans')} />
+      )}
+      {groups && groups.length > 0 && permission === 'notAsked' && (
+        <>
+          <ThemedText themeColor="textSecondary">
+            Hear about new ideas, and when a plan is on.
+          </ThemedText>
+          <Button title="Turn on notifications" kind="secondary" onPress={turnOn} />
+        </>
       )}
       {groups?.length === 0 && (
         <ThemedText themeColor="textSecondary">
