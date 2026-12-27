@@ -55,3 +55,16 @@ h1 {
   text-align: center;
   user-select: all;
 }
+.text {
+  max-width: 600px;
+}
+h2 {
+  margin-top: 36px;
+  font-size: 21px;
+}
+li {
+  margin: 8px 0;
+}
+a:not(.button) {
+  color: inherit;
+}

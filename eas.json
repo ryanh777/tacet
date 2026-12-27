@@ -8,7 +8,11 @@
       "distribution": "internal"
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://gnpvkfawucmdmevpafbq.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_P7GV3QGK_amVXEHNTTfBtg_ET2_f5Yf"
+      }
     }
   },
   "submit": {

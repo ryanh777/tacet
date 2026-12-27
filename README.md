@@ -4,7 +4,7 @@ A private iOS app where friends suggest things to do, opt in secretly, and hear 
 only once enough of them are in. `spec.md` has the full description and build order.
 Built so far: sign-in, groups and invites (step 1), posting ideas and the feed (step 2),
 private responses that turn into plans (step 3), joining and backing out (step 4), and
-notifications (step 5).
+notifications (step 5). Step 6 is the TestFlight release.
 
 ## Run it
 
