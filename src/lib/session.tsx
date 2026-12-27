@@ -11,7 +11,7 @@ import {
 import { errorMessage } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 
-type Status = 'loading' | 'error' | 'signedOut' | 'needsName' | 'ready';
+type Status = 'loading' | 'error' | 'signedOut' | 'banned' | 'needsName' | 'ready';
 
 type Session = {
   status: Status;
@@ -22,7 +22,7 @@ type Session = {
   reload: () => Promise<void>;
 };
 
-type Profile = { userId: string; name: string | null; error: string | null };
+type Profile = { userId: string; name: string | null; banned: boolean; error: string | null };
 
 const SessionContext = createContext<Session | null>(null);
 
@@ -33,12 +33,17 @@ export function useSession() {
 }
 
 async function fetchProfile(userId: string): Promise<Profile> {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('name')
-    .eq('id', userId)
-    .maybeSingle();
-  return { userId, name: data?.name ?? null, error: error ? errorMessage(error) : null };
+  const [{ data, error }, banned] = await Promise.all([
+    supabase.from('profiles').select('name').eq('id', userId).maybeSingle(),
+    // If this fails, carry on: the server refuses a banned person anyway.
+    supabase.rpc('am_i_banned'),
+  ]);
+  return {
+    userId,
+    name: data?.name ?? null,
+    banned: banned.data === true,
+    error: error ? errorMessage(error) : null,
+  };
 }
 
 export function SessionProvider({ children }: PropsWithChildren) {
@@ -78,6 +83,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
     else if (userId === null) status = 'signedOut';
     else if (!own) status = 'loading';
     else if (own.error) status = 'error';
+    else if (own.banned) status = 'banned';
     else if (!own.name) status = 'needsName';
     return {
       status,

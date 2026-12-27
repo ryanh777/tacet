@@ -36,4 +36,5 @@ After that, `npm start` is enough unless a package with native code or `app.json
 - `supabase/migrations` – tables, access rules and server functions
 - `website` – the invite page at tacetplans.com. `npm run website` previews it and
   `npm run website:deploy` publishes it
+- `supabase/README.md` – dealing with reports, and setting up the emails about them
 - `tests` – checks privacy, invites, ideas and plans through the same API the app uses

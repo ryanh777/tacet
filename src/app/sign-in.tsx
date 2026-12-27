@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { Linking } from 'react-native';
 
 import { Button, ErrorText, Field, Screen } from '@/components/form';
 import { ThemedText } from '@/components/themed-text';
+import { links } from '@/constants/links';
 import { errorMessage } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 
@@ -54,6 +56,11 @@ export default function SignIn() {
         />
         <ErrorText>{error}</ErrorText>
         <Button title="Email me a code" onPress={sendCode} busy={busy} disabled={!email.trim()} />
+        <ThemedText type="small" themeColor="textSecondary">
+          By signing in you agree to the terms. Tacet has no tolerance for abusive content or
+          people.
+        </ThemedText>
+        <Button title="Read the terms" kind="secondary" onPress={() => Linking.openURL(links.terms)} />
       </Screen>
     );
   }

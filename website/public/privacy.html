@@ -29,18 +29,39 @@
       <p>
         The app never shows anyone who posted an idea, who answered an open idea, or how many people
         have answered. Tacet has to store this privately to work out when enough people are in. It’s
-        deleted when the idea becomes a plan, or about a day after the idea expires. The plan then
-        shows your group who’s going.
+        deleted when the idea becomes a plan, or about a day after the idea expires, unless the idea
+        has been reported. The plan then shows your group who’s going.
       </p>
       <p>
         The person who runs Tacet can reach the database to keep it working, so this information is
         hidden from your friends but not technically impossible for them to look up.
       </p>
 
+      <h2>Reports and bans</h2>
+      <p>
+        If you report an idea, a plan or a person, the report goes to the person who runs Tacet, and
+        your group isn’t told. Tacet stores what you reported, your reason and that it was you. The
+        list used to deal with reports doesn’t show who reported something or who posted it.
+      </p>
+      <p>
+        If an idea is reported while it’s still open, Tacet keeps a private record of who posted it
+        until the report is dealt with, for 14 days at most, even if the idea is withdrawn. This is
+        so that someone who posts abuse can be banned. Reports are deleted 30 days after they’re
+        dealt with.
+      </p>
+      <p>
+        If someone is banned, Tacet keeps a scrambled copy of their email address, even after they
+        delete their account, to stop them signing up again. If a group’s owner removes you, Tacet
+        remembers that so you can’t rejoin without their say.
+      </p>
+
       <h2>Services Tacet uses</h2>
       <ul>
         <li><b>Supabase</b> stores the data, in the eastern United States.</li>
-        <li><b>Resend</b> sends sign-in codes to your email address.</li>
+        <li>
+          <b>Resend</b> sends sign-in codes to your email address, and tells the person who runs
+          Tacet that a report is waiting, without saying what it’s about.
+        </li>
         <li>
           <b>Expo and Apple</b> deliver notifications, which include the group’s name and the idea’s
           title.
@@ -59,8 +80,10 @@
       </p>
 
       <h2>Questions</h2>
-      <p>Ask the friend who invited you, or send feedback from Tacet’s page in the TestFlight app. It goes
-        to the person who runs Tacet.</p>
+      <p>
+        Email <a href="mailto:support@tacetplans.com">support@tacetplans.com</a>. See also
+        <a href="/support">support</a> and the <a href="/terms">terms</a>.
+      </p>
     </main>
   </body>
 </html>

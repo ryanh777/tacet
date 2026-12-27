@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
+import { Banned } from '@/components/banned';
 import { Button, ErrorText, Screen } from '@/components/form';
 import { useNotifications } from '@/lib/push';
 import { SessionProvider, useSession } from '@/lib/session';
@@ -38,6 +39,8 @@ function Screens() {
     );
   }
 
+  if (status === 'banned') return <Banned />;
+
   // A guard decides which screens can open. When it changes, for example after
   // signing in, Expo Router moves to a screen that is allowed.
   return (
@@ -49,6 +52,7 @@ function Screens() {
         <Stack.Screen name="group/[id]/index" options={{ title: '' }} />
         <Stack.Screen name="group/[id]/members" options={{ title: 'Members' }} />
         <Stack.Screen name="group/[id]/new-idea" options={{ title: 'New idea' }} />
+        <Stack.Screen name="report" options={{ title: 'Report' }} />
         <Stack.Screen name="profile" options={{ title: 'Profile' }} />
         <Stack.Screen name="join/index" options={{ title: 'Join a group' }} />
       </Stack.Protected>
