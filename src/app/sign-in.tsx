@@ -2,15 +2,18 @@ import { useState } from 'react';
 
 import { Button, ErrorText, Field, Screen } from '@/components/form';
 import { ThemedText } from '@/components/themed-text';
+import { isDemoEmail } from '@/lib/demo';
 import { errorMessage } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 
 export default function SignIn() {
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
+  const [password, setPassword] = useState('');
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const demo = isDemoEmail(email);
 
   async function sendCode() {
     setBusy(true);
@@ -36,6 +39,14 @@ export default function SignIn() {
     if (error) setError(errorMessage(error));
   }
 
+  async function checkPassword() {
+    setBusy(true);
+    setError(null);
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    setBusy(false);
+    if (error) setError(errorMessage(error));
+  }
+
   if (!sent) {
     return (
       <Screen>
@@ -50,10 +61,27 @@ export default function SignIn() {
           textContentType="emailAddress"
           autoCapitalize="none"
           autoCorrect={false}
-          onSubmitEditing={sendCode}
+          onSubmitEditing={demo ? undefined : sendCode}
         />
+        {demo && (
+          <Field
+            key="password"
+            label="Password"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            textContentType="password"
+            autoCapitalize="none"
+            autoCorrect={false}
+            onSubmitEditing={checkPassword}
+          />
+        )}
         <ErrorText>{error}</ErrorText>
-        <Button title="Email me a code" onPress={sendCode} busy={busy} disabled={!email.trim()} />
+        {demo ? (
+          <Button title="Sign in" onPress={checkPassword} busy={busy} disabled={!password} />
+        ) : (
+          <Button title="Email me a code" onPress={sendCode} busy={busy} disabled={!email.trim()} />
+        )}
       </Screen>
     );
   }

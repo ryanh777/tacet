@@ -55,6 +55,7 @@ To stop all notifications, run `delete from private.push_config;`.
 - `src/app` – screens; the file path is the route
 - `src/lib`, `src/components` – shared code
 - `supabase/migrations` – tables, access rules and server functions
+- `supabase/demo` – sets up the demo account for Apple's reviewer; the file explains how
 - `website` – the invite page at tacetplans.com. `npm run website` previews it and
   `npm run website:deploy` publishes it
 - `tests` – checks privacy, invites, ideas and plans through the same API the app uses
