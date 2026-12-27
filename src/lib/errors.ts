@@ -15,6 +15,7 @@ const messages: [match: string, message: string][] = [
   ['slot_time', 'One of the times has already passed. Remove it and try again.'],
   ['too_many_interests', 'Keep it to 30 interests, each up to 50 characters.'],
   ['Token has expired or is invalid', 'That code is wrong or has expired.'],
+  ['Invalid login credentials', 'That email or password is wrong.'],
   ['Unable to validate email', 'That doesn’t look like an email address.'],
   ['rate limit', 'Too many tries. Wait a while, then try again.'],
   ['For security purposes', 'Wait a moment before asking for another code.'],
