@@ -60,6 +60,9 @@ export default function Groups() {
           ),
         }}
       />
+      {groups && groups.length > 0 && (
+        <Button title="All plans" onPress={() => router.push('/plans')} />
+      )}
       {groups?.length === 0 && (
         <ThemedText themeColor="textSecondary">
           You’re not in a group yet. Start one, or join with an invite from a friend.
@@ -76,7 +79,7 @@ export default function Groups() {
       ))}
       <ErrorText>{error}</ErrorText>
       {error && <Button title="Try again" kind="secondary" onPress={load} />}
-      <Button title="New group" onPress={() => router.push('/new-group')} />
+      <Button title="New group" kind="secondary" onPress={() => router.push('/new-group')} />
       <Button title="Join with an invite" kind="secondary" onPress={() => router.push('/join')} />
     </Screen>
   );

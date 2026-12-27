@@ -21,7 +21,7 @@ A private app where friends suggest things to do, opt in secretly, and hear abou
 - Nobody ever sees who posted an idea, who responded to an open idea, or any counts.
 - Once a plan is made, the group sees who’s going and others can join.
 - “Not for me” hides the idea from that person’s feed only.
-- If someone backs out and the plan drops below the minimum, ask those remaining whether it’s still on.
+- If over a third of the people going drop out, ask those remaining whether it’s still on. With fewer than 2 left, it’s called off.
 - An open idea expires quietly after its last time slot.
 
 Enforce privacy on the server: the app must never receive other people’s responses or an idea’s author.

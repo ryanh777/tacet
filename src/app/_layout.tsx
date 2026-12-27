@@ -42,6 +42,7 @@ function Screens() {
     <Stack>
       <Stack.Protected guard={status === 'ready'}>
         <Stack.Screen name="index" options={{ title: 'Groups' }} />
+        <Stack.Screen name="plans" options={{ title: 'Plans' }} />
         <Stack.Screen name="new-group" options={{ title: 'New group' }} />
         <Stack.Screen name="group/[id]/index" options={{ title: '' }} />
         <Stack.Screen name="group/[id]/members" options={{ title: 'Members' }} />

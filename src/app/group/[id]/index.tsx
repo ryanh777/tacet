@@ -78,7 +78,7 @@ export default function GroupFeed() {
             Plans
           </ThemedText>
           {feed.plans.map((plan) => (
-            <PlanCard key={plan.id} plan={plan} userId={userId} />
+            <PlanCard key={plan.id} plan={plan} userId={userId} onChange={afterChange} />
           ))}
         </>
       )}

@@ -4,6 +4,7 @@ const messages: [match: string, message: string][] = [
   ['not_the_owner', 'Only the group’s owner can do that.'],
   ['not_your_idea', 'This idea is no longer there.'],
   ['idea_closed', 'This idea has just closed. If it became a plan, you’ll see it under Plans.'],
+  ['plan_closed', 'This plan has started or been called off.'],
   ['slot_gone', 'One of those times has passed. Pick again.'],
   ['slot_count', 'Add between 1 and 10 times.'],
   ['slot_time', 'One of the times has already passed. Remove it and try again.'],
