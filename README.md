@@ -2,7 +2,8 @@
 
 A private iOS app where friends suggest things to do, opt in secretly, and hear about a plan
 only once enough of them are in. `spec.md` has the full description and build order.
-Built so far: sign-in, groups and invites (step 1), posting ideas and the feed (step 2).
+Built so far: sign-in, groups and invites (step 1), posting ideas and the feed (step 2),
+private responses that turn into plans (step 3).
 
 ## Run it
 
@@ -30,4 +31,4 @@ After that, `npm start` is enough unless a package with native code or `app.json
 - `src/app` – screens; the file path is the route
 - `src/lib`, `src/components` – shared code
 - `supabase/migrations` – tables, access rules and server functions
-- `tests` – checks privacy, invites and ideas through the same API the app uses
+- `tests` – checks privacy, invites, ideas and plans through the same API the app uses

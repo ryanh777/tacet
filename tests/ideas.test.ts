@@ -35,6 +35,8 @@ const post = (user: TestUser, overrides: Record<string, unknown> = {}) =>
   });
 const read = (user: TestUser, id: string) =>
   ok(user.client.from('ideas').select('*, time_slots(*)').eq('id', id));
+const answers = (user: TestUser) =>
+  ok(user.client.rpc('my_responses', { p_group_id: groupId }));
 
 describe('posting', () => {
   test('members see the idea with its slots; the minimum defaults to 3', async () => {
@@ -76,8 +78,10 @@ describe('the author stays secret', () => {
     );
     expect(Object.keys(idea.time_slots[0]).sort()).toEqual(['id', 'idea_id', 'starts_at']);
     expect(JSON.stringify(idea)).not.toContain(ana.id);
-    expect(await ok(ben.client.rpc('my_idea_ids', { p_group_id: groupId }))).not.toContain(id);
-    expect(await ok(ana.client.rpc('my_idea_ids', { p_group_id: groupId }))).toContain(id);
+    expect(await answers(ben)).not.toContainEqual(expect.objectContaining({ idea_id: id }));
+    expect(await answers(ana)).toContainEqual(
+      expect.objectContaining({ idea_id: id, is_mine: true })
+    );
   });
 
   test('the authors table can’t be reached, even by the author', async () => {
@@ -117,12 +121,12 @@ test('outsiders and signed-out people see nothing', async () => {
   const id = await ok(post(ana));
   expect(await read(outsider, id)).toEqual([]);
   expect(await ok(outsider.client.from('time_slots').select())).toEqual([]);
-  expect(await ok(outsider.client.rpc('my_idea_ids', { p_group_id: groupId }))).toEqual([]);
+  expect(await answers(outsider)).toEqual([]);
   const anon = appClient();
   expect(await errorOf(anon.from('ideas').select())).toMatch(/permission denied/);
   expect(await errorOf(anon.from('time_slots').select())).toMatch(/permission denied/);
   expect(await errorOf(anon.rpc('withdraw_idea', { p_idea_id: id }))).toMatch(/permission denied/);
-  expect(await errorOf(anon.rpc('my_idea_ids', { p_group_id: groupId }))).toMatch(
+  expect(await errorOf(anon.rpc('my_responses', { p_group_id: groupId }))).toMatch(
     /permission denied/
   );
 });
@@ -152,5 +156,5 @@ test('an idea disappears for everyone after its last slot', async () => {
     expect(await read(user, id)).toEqual([]);
     expect(await ok(user.client.from('time_slots').select().eq('idea_id', id))).toEqual([]);
   }
-  expect(await ok(ana.client.rpc('my_idea_ids', { p_group_id: groupId }))).not.toContain(id);
+  expect(await answers(ana)).not.toContainEqual(expect.objectContaining({ idea_id: id }));
 });
