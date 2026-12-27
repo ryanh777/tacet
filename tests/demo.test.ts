@@ -30,7 +30,7 @@ test('only the demo address gets the password box', () => {
   expect(isDemoEmail('reviewer@tacetplans.com.example.com')).toBe(false);
 });
 
-test('the reviewer signs in, sees only the Demo group and completes a plan', async () => {
+test('the reviewer signs in, owns only the Demo group and completes a plan', async () => {
   await expect(resetDemo()).rejects.toThrow(/Create the three demo users first/);
   for (const email of emails) {
     const { error } = await admin().auth.admin.createUser({ email, password, email_confirm: true });
@@ -43,9 +43,13 @@ test('the reviewer signs in, sees only the Demo group and completes a plan', asy
   expect(
     await errorOf(client.auth.signInWithPassword({ email: REVIEWER, password: 'wrong' }))
   ).toMatch(/Invalid login credentials/);
-  expect(await errorOf(client.auth.signInWithPassword({ email: REVIEWER, password }))).toBeNull();
+  const { data: session } = await client.auth.signInWithPassword({ email: REVIEWER, password });
+  const reviewer = session.user?.id;
 
-  expect(await ok(client.from('groups').select('name'))).toEqual([{ name: 'Demo' }]);
+  expect(await ok(client.from('groups').select('name, owner_id'))).toEqual([
+    { name: 'Demo', owner_id: reviewer },
+  ]);
+  expect(await ok(client.from('memberships').select('user_id'))).toHaveLength(3);
   expect(await ok(client.from('plans').select('idea_id'))).toHaveLength(1);
 
   const [idea] = await ok(

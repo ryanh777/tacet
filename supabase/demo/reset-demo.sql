@@ -24,22 +24,23 @@ begin
     raise exception 'Create the three demo users first. See the top of this file.';
   end if;
 
-  -- Alex only ever owns the Demo group, so no real group can match.
-  delete from public.groups where owner_id = v_alex and name = 'Demo';
+  -- Only these three accounts' own Demo groups. Alex or Sam owns it if the reviewer left.
+  delete from public.groups where name = 'Demo' and owner_id in (v_reviewer, v_alex, v_sam);
 
   -- Everything below goes through the app's own functions, acting as each person in turn.
-  perform set_config('request.jwt.claims', json_build_object('sub', v_reviewer)::text, true);
-  perform public.set_name('Reviewer');
-  perform set_config('request.jwt.claims', json_build_object('sub', v_sam)::text, true);
-  perform public.set_name('Sam');
   perform set_config('request.jwt.claims', json_build_object('sub', v_alex)::text, true);
   perform public.set_name('Alex');
+  perform set_config('request.jwt.claims', json_build_object('sub', v_sam)::text, true);
+  perform public.set_name('Sam');
+  perform set_config('request.jwt.claims', json_build_object('sub', v_reviewer)::text, true);
+  perform public.set_name('Reviewer');
 
+  -- The reviewer owns the group, so they see everything an owner can do.
   v_group := public.create_group('Demo');
   select code into v_code from public.get_invite(v_group);
   perform set_config('request.jwt.claims', json_build_object('sub', v_sam)::text, true);
   perform public.join_group(v_code);
-  perform set_config('request.jwt.claims', json_build_object('sub', v_reviewer)::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', v_alex)::text, true);
   perform public.join_group(v_code);
 
   -- A plan that already formed: Alex posted, Sam and the reviewer said yes.
