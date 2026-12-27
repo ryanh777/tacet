@@ -1,0 +1,39 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to the same pull request replaces the run in progress.
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Type check, lint and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      # Keep going after a failure, so one run reports every problem.
+      - run: npm run lint
+        if: ${{ !cancelled() }}
+      # A throwaway backend on the runner, with its own built-in local keys.
+      - run: npm run db:start
+        if: ${{ !cancelled() }}
+      # Includes the database rule tests that protect anonymity.
+      - run: npm test
+        if: ${{ !cancelled() }}
