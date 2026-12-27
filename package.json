@@ -45,6 +45,7 @@
   },
   "scripts": {
     "start": "expo start",
+    "start:hosted": "node --env-file=config/hosted.env node_modules/expo/bin/cli start --clear",
     "ios": "PATH=/opt/homebrew/bin:$PATH expo run:ios",
     "db:start": "supabase start --runtime native",
     "db:stop": "supabase stop",

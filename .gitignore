@@ -48,3 +48,6 @@ example
 
 # linked from node_modules by the Expo tools
 /.claude/skills
+
+# hosted database password
+/supabase/*.local

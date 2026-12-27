@@ -18,6 +18,8 @@ npm run ios                  # builds the app and opens the simulator; slow the 
 
 After that, `npm start` is enough unless a package with native code or `app.json` changes.
 
+- `npm run start:hosted` runs the app against the hosted Supabase project, with real emails.
+  `npm start` uses the local one.
 - `npm run inbox` opens the fake inbox that catches sign-in emails.
 - `npx supabase migration up` adds new tables after an update and keeps your data.
 - `npm run db:stop` stops the backend and keeps its data. `npm run db:reset` erases the data.
