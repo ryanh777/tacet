@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
@@ -86,6 +87,17 @@ export function PlanCard({ plan, userId, showGroup, onChange }: Props) {
         <Button title="Back out" kind="danger" onPress={confirmBackOut} busy={busy} />
       )}
       {open && !me && <Button title="Join" onPress={() => send('join_plan')} busy={busy} />}
+      <Button
+        title="Report"
+        kind="secondary"
+        disabled={busy}
+        onPress={() =>
+          router.push({
+            pathname: '/report',
+            params: { ideaId: plan.id, name: plan.title, going: open && me ? 'yes' : 'no' },
+          })
+        }
+      />
     </ThemedView>
   );
 }

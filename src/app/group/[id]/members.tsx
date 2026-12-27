@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, Share, StyleSheet } from 'react-native';
+import { Alert, Share, StyleSheet, View } from 'react-native';
 
 import { Button, ErrorText, Screen } from '@/components/form';
 import { ThemedText } from '@/components/themed-text';
@@ -13,7 +13,8 @@ import { inviteLink } from '@/lib/invite-code';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 
-type Group = { name: string; ownerId: string | null; members: { id: string; name: string }[] };
+type Member = { id: string; name: string };
+type Group = { name: string; ownerId: string | null; members: Member[]; removed: Member[] };
 type Invite = { code: string; expires_at: string };
 
 export default function Members() {
@@ -40,14 +41,27 @@ export default function Members() {
       setError(errorMessage(failed ?? { message: 'not_a_member' }));
       return;
     }
+    // Only the owner may ask who has been removed.
+    const removed =
+      groupResult.data.owner_id === userId
+        ? await supabase.rpc('removed_members', { p_group_id: id })
+        : null;
+    if (removed?.error) {
+      setError(errorMessage(removed.error));
+      return;
+    }
     setError(null);
     setGroup({
       name: groupResult.data.name,
       ownerId: groupResult.data.owner_id,
       members: (memberResult.data ?? []).map((m) => ({ id: m.user_id, name: m.profiles.name })),
+      removed: (removed?.data ?? []).map((m: { user_id: string; name: string }) => ({
+        id: m.user_id,
+        name: m.name,
+      })),
     });
     setInvite(inviteResult.data);
-  }, [id]);
+  }, [id, userId]);
 
   useOnFocus(load);
 
@@ -74,6 +88,16 @@ export default function Members() {
     }
   }
 
+  async function change(action: 'remove_member' | 'allow_back', member: Member) {
+    const { error } = await supabase.rpc(action, { p_group_id: id, p_user_id: member.id });
+    if (error) setError(errorMessage(error));
+    else {
+      // Removing someone also replaces the invite.
+      setCopied(false);
+      await load();
+    }
+  }
+
   async function leave() {
     const { error } = await supabase.rpc('leave_group', { p_group_id: id });
     if (error) setError(errorMessage(error));
@@ -85,6 +109,20 @@ export default function Members() {
       { text: 'Cancel', style: 'cancel' },
       { text: 'Reset', style: 'destructive', onPress: reset },
     ]);
+
+  const confirmRemove = (member: Member) =>
+    Alert.alert(
+      `Remove ${member.name}?`,
+      'They’ll come off the group’s plans and can’t rejoin unless you allow it. Ideas in the group stay. The invite link will change.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Remove',
+          style: 'destructive',
+          onPress: () => change('remove_member', member),
+        },
+      ]
+    );
 
   const confirmLeave = () =>
     Alert.alert(
@@ -107,13 +145,53 @@ export default function Members() {
           <ThemedText type="smallBold">Members</ThemedText>
           <ThemedView type="backgroundElement" style={styles.card}>
             {group.members.map((member) => (
-              <ThemedText key={member.id}>
-                {member.name}
-                {member.id === userId ? ' (you)' : ''}
-                {member.id === group.ownerId ? ' · owner' : ''}
-              </ThemedText>
+              <View key={member.id} style={styles.member}>
+                <ThemedText>
+                  {member.name}
+                  {member.id === userId ? ' (you)' : ''}
+                  {member.id === group.ownerId ? ' · owner' : ''}
+                </ThemedText>
+                {member.id !== userId && (
+                  <View style={styles.actions}>
+                    <Button
+                      title="Report"
+                      kind="secondary"
+                      onPress={() =>
+                        router.push({
+                          pathname: '/report',
+                          params: { groupId: id, memberId: member.id, name: member.name },
+                        })
+                      }
+                    />
+                    {group.ownerId === userId && (
+                      <Button title="Remove" kind="danger" onPress={() => confirmRemove(member)} />
+                    )}
+                  </View>
+                )}
+              </View>
             ))}
           </ThemedView>
+
+          {group.removed.length > 0 && (
+            <>
+              <ThemedText type="smallBold">Removed</ThemedText>
+              <ThemedView type="backgroundElement" style={styles.card}>
+                {group.removed.map((member) => (
+                  <View key={member.id} style={styles.member}>
+                    <ThemedText>{member.name}</ThemedText>
+                    <Button
+                      title="Allow back"
+                      kind="secondary"
+                      onPress={() => change('allow_back', member)}
+                    />
+                  </View>
+                ))}
+              </ThemedView>
+              <ThemedText type="small" themeColor="textSecondary">
+                Only you can see this list. Someone you allow back still needs a new invite.
+              </ThemedText>
+            </>
+          )}
 
           <ThemedText type="smallBold">Invite friends</ThemedText>
           <ThemedView type="backgroundElement" style={styles.card}>
@@ -142,5 +220,13 @@ export default function Members() {
 
 const styles = StyleSheet.create({
   card: { borderRadius: 12, padding: Spacing.three, gap: Spacing.two },
+  member: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.two,
+  },
+  actions: { flexDirection: 'row' },
   code: { fontSize: 20, letterSpacing: 2 },
 });

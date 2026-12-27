@@ -23,6 +23,10 @@ A private app where friends suggest things to do, opt in secretly, and hear abou
 - “Not for me” hides the idea from that person’s feed only.
 - If over a third of the people going drop out, ask those remaining whether it’s still on. With fewer than 2 left, it’s called off.
 - An open idea expires quietly after its last time slot.
+- A group's owner can remove a member. That person's ideas stay, so removing someone never shows what they posted.
+- Anyone can report an idea, plan or member. Reports go to the person who runs Tacet, never to the group, and never show who posted. The poster of a reported idea is kept until the report is dealt with, for 14 days at most.
+- A banned person loses all access, but their name stays in the group so that a ban doesn't show who posted.
+- The server refuses ideas and names containing slurs, threats or sexual violence.
 
 Enforce privacy on the server: the app must never receive other people’s responses or an idea’s author.
 

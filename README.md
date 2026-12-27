@@ -58,4 +58,5 @@ To stop all notifications, run `delete from private.push_config;`.
 - `supabase/demo` – sets up the demo account for Apple's reviewer; the file explains how
 - `website` – the invite page at tacetplans.com. `npm run website` previews it and
   `npm run website:deploy` publishes it
+- `supabase/README.md` – dealing with reports, and setting up the emails about them
 - `tests` – checks privacy, invites, ideas and plans through the same API the app uses

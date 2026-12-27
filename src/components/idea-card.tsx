@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
@@ -103,6 +104,14 @@ export function IdeaCard({ idea, response, onChange }: Props) {
               ? 'Pick the times that work for you.'
               : 'Your answer stays private unless this becomes a plan you’re on.'}
           </ThemedText>
+          <Button
+            title="Report"
+            kind="secondary"
+            disabled={busy}
+            onPress={() =>
+              router.push({ pathname: '/report', params: { ideaId: idea.id, name: idea.title } })
+            }
+          />
         </>
       )}
     </ThemedView>
