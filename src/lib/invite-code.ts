@@ -1,4 +1,4 @@
-export const inviteLink = (code: string) => `groupplans://join/${code}`;
+export const inviteLink = (code: string) => `tacet://join/${code}`;
 
 /** Accepts a whole invite link or just the code, with any spacing or case. */
 export function parseInvite(text: string): string {

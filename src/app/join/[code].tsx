@@ -6,7 +6,7 @@ import { parseInvite } from '@/lib/invite-code';
 import { savePendingInvite } from '@/lib/pending-invite';
 import { useSession } from '@/lib/session';
 
-/** Opened by groupplans://join/CODE, or from the "Join with an invite" screen. */
+/** Opened by tacet://join/CODE, or from the "Join with an invite" screen. */
 export default function JoinRoute() {
   const code = parseInvite(useLocalSearchParams<{ code: string }>().code);
   const { status } = useSession();

@@ -1,4 +1,4 @@
-# Group plans app spec
+# Tacet app spec
 
 ## Overview
 

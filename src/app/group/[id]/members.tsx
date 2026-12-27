@@ -53,7 +53,7 @@ export default function Members() {
 
   async function share(code: string, groupName: string) {
     await Share.share({
-      message: `Join “${groupName}” on Group plans: ${inviteLink(code)}\n\nOr enter this code in the app: ${code}`,
+      message: `Join “${groupName}” on Tacet: ${inviteLink(code)}\n\nOr enter this code in the app: ${code}`,
     });
   }
 

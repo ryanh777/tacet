@@ -278,11 +278,11 @@
       // returning users, "confirmation" to new ones when confirmations are on.
       "template": {
         "magic_link": {
-          "subject": "Your Group plans code",
+          "subject": "Your Tacet code",
           "content_path": "./supabase/templates/code.html"
         },
         "confirmation": {
-          "subject": "Your Group plans code",
+          "subject": "Your Tacet code",
           "content_path": "./supabase/templates/code.html"
         }
       },

@@ -1,5 +1,5 @@
 {
-  "name": "group-plans",
+  "name": "tacet",
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {

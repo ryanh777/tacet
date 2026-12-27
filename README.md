@@ -1,4 +1,4 @@
-# Group plans
+# Tacet
 
 A private iOS app where friends suggest things to do, opt in secretly, and hear about a plan
 only once enough of them are in. `spec.md` has the full description and build order.

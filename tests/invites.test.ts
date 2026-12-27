@@ -113,7 +113,7 @@ test('names are required, and blank ones are refused', async () => {
 
 test('the app understands a link or a code, however it’s typed', () => {
   for (const text of [
-    'groupplans://join/ABCD2345WXYZ',
+    'tacet://join/ABCD2345WXYZ',
     ' abcd2345wxyz ',
     'ABCD 2345 WXYZ',
     'https://example.com/join/ABCD2345WXYZ?from=chat',
