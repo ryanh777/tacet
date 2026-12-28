@@ -2,9 +2,9 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
+import { Card } from '@/components/card';
 import { Button } from '@/components/form';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { formatSlot } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
@@ -50,10 +50,13 @@ export function PlanCard({ plan, userId, showGroup, onChange }: Props) {
     );
 
   return (
-    <ThemedView type="backgroundElement" style={styles.card}>
+    <Card surface="plan" style={styles.card}>
+      {open && !plan.attendees.some((a) => a.asked) && (
+        <ThemedText style={styles.on}>It’s on</ThemedText>
+      )}
       <ThemedText style={styles.title}>{plan.title}</ThemedText>
       {showGroup && <ThemedText themeColor="textSecondary">{plan.groupName}</ThemedText>}
-      <ThemedText>{formatSlot(new Date(plan.startsAt))}</ThemedText>
+      <ThemedText style={styles.strong}>{formatSlot(new Date(plan.startsAt))}</ThemedText>
       {plan.place !== '' && <ThemedText themeColor="textSecondary">{plan.place}</ThemedText>}
       {plan.details !== '' && <ThemedText>{plan.details}</ThemedText>}
 
@@ -83,29 +86,35 @@ export function PlanCard({ plan, userId, showGroup, onChange }: Props) {
           Checking it’s still on. Waiting for {waitingFor.join(', ')}.
         </ThemedText>
       )}
-      {open && me && !me.asked && (
-        <Button title="Back out" kind="danger" onPress={confirmBackOut} busy={busy} />
-      )}
       {open && !me && <Button title="Join" onPress={() => send('join_plan')} busy={busy} />}
-      <Button
-        title="Report"
-        kind="secondary"
-        disabled={busy}
-        onPress={() =>
-          router.push({
-            pathname: '/report',
-            params: { ideaId: plan.id, name: plan.title, going: open && me ? 'yes' : 'no' },
-          })
-        }
-      />
-    </ThemedView>
+      <View style={styles.footer}>
+        {open && me && !me.asked ? (
+          <Button title="Back out" kind="underlined" onPress={confirmBackOut} busy={busy} />
+        ) : (
+          <View />
+        )}
+        <Button
+          title="Report"
+          kind="text"
+          disabled={busy}
+          onPress={() =>
+            router.push({
+              pathname: '/report',
+              params: { ideaId: plan.id, name: plan.title, going: open && me ? 'yes' : 'no' },
+            })
+          }
+        />
+      </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 12, padding: Spacing.three, gap: Spacing.two },
-  title: { fontSize: 20, lineHeight: 26, fontWeight: 600 },
+  card: { gap: Spacing.one },
+  on: { fontSize: 15, lineHeight: 20, fontWeight: 800 },
+  title: { fontSize: 25, lineHeight: 30, fontWeight: 800 },
   strong: { fontWeight: 700 },
-  buttons: { flexDirection: 'row', gap: Spacing.two },
+  buttons: { flexDirection: 'row', gap: Spacing.two, marginVertical: Spacing.one },
+  footer: { flexDirection: 'row', justifyContent: 'space-between' },
   grow: { flex: 1 },
 });

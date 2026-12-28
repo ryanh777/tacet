@@ -2,9 +2,10 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
+import { Card } from '@/components/card';
+import { CheckMark } from '@/components/check-mark';
 import { Button } from '@/components/form';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatSlot } from '@/lib/dates';
@@ -53,9 +54,13 @@ export function IdeaCard({ idea, response, onChange }: Props) {
     setPicked(picked.includes(id) ? picked.filter((slot) => slot !== id) : [...picked, id]);
 
   return (
-    <ThemedView type="backgroundElement" style={styles.card}>
+    <Card tail>
       <ThemedText style={styles.title}>{idea.title}</ThemedText>
-      {idea.place !== '' && <ThemedText themeColor="textSecondary">{idea.place}</ThemedText>}
+      {idea.place !== '' && (
+        <ThemedText themeColor="textSecondary" style={styles.place}>
+          {idea.place}
+        </ThemedText>
+      )}
       {idea.details !== '' && <ThemedText>{idea.details}</ThemedText>}
       <ThemedText type="small" themeColor="textSecondary">
         Happens if at least {idea.min_people} people can make the same time
@@ -99,22 +104,24 @@ export function IdeaCard({ idea, response, onChange }: Props) {
               />
             </View>
           </View>
-          <ThemedText type="small" themeColor="textSecondary">
-            {picked.length === 0
-              ? 'Pick the times that work for you.'
-              : 'Your answer stays private unless this becomes a plan you’re on.'}
-          </ThemedText>
-          <Button
-            title="Report"
-            kind="secondary"
-            disabled={busy}
-            onPress={() =>
-              router.push({ pathname: '/report', params: { ideaId: idea.id, name: idea.title } })
-            }
-          />
+          <View style={styles.footer}>
+            <ThemedText type="small" themeColor="textSecondary" style={styles.grow}>
+              {picked.length === 0
+                ? 'Pick the times that work for you.'
+                : 'Your answer stays private unless this becomes a plan you’re on.'}
+            </ThemedText>
+            <Button
+              title="Report"
+              kind="text"
+              disabled={busy}
+              onPress={() =>
+                router.push({ pathname: '/report', params: { ideaId: idea.id, name: idea.title } })
+              }
+            />
+          </View>
         </>
       )}
-    </ThemedView>
+    </Card>
   );
 }
 
@@ -129,24 +136,29 @@ function SlotOption({ label, checked, onPress }: SlotOptionProps) {
       accessibilityLabel={label}
       accessibilityState={{ checked }}
       onPress={onPress}
-      style={[styles.slot, { backgroundColor: theme.backgroundSelected }]}>
-      <ThemedText>{checked ? '✓' : '○'}</ThemedText>
-      <ThemedText style={styles.grow}>{label}</ThemedText>
+      style={[
+        styles.slot,
+        { backgroundColor: checked ? theme.backgroundSelected : theme.backgroundElement },
+      ]}>
+      <CheckMark checked={checked} />
+      <ThemedText style={[styles.grow, styles.slotText]}>{label}</ThemedText>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 12, padding: Spacing.three, gap: Spacing.two },
-  title: { fontSize: 20, lineHeight: 26, fontWeight: 600 },
+  title: { fontSize: 22, lineHeight: 27, fontWeight: 800 },
+  place: { marginTop: -Spacing.two },
   buttons: { flexDirection: 'row', gap: Spacing.two },
+  footer: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   grow: { flex: 1 },
+  slotText: { fontWeight: 700 },
   slot: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.two,
-    minHeight: 44,
-    borderRadius: 10,
+    gap: 10,
+    minHeight: 46,
+    borderRadius: 23,
     paddingHorizontal: Spacing.three,
   },
 });

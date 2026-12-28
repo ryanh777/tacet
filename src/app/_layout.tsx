@@ -1,19 +1,32 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
 
 import { Banned } from '@/components/banned';
 import { Button, ErrorText, Screen } from '@/components/form';
+import { Header } from '@/components/header';
+import { useTheme } from '@/hooks/use-theme';
 import { useNotifications } from '@/lib/push';
 import { SessionProvider, useSession } from '@/lib/session';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  const theme = useTheme();
+  // Both modes have a dark background, so both start from the dark theme.
+  const navigationTheme = {
+    ...DarkTheme,
+    colors: {
+      ...DarkTheme.colors,
+      background: theme.background,
+      card: theme.background,
+      text: theme.text,
+    },
+  };
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={navigationTheme}>
+      <StatusBar style="light" />
       <SessionProvider>
         <Screens />
       </SessionProvider>
@@ -44,7 +57,8 @@ function Screens() {
   // A guard decides which screens can open. When it changes, for example after
   // signing in, Expo Router moves to a screen that is allowed.
   return (
-    <Stack>
+    // The stack calls `header` as a function, so passing Header itself would break its hooks.
+    <Stack screenOptions={{ header: (props) => <Header {...props} /> }}>
       <Stack.Protected guard={status === 'ready'}>
         <Stack.Screen name="index" options={{ title: 'Groups' }} />
         <Stack.Screen name="plans" options={{ title: 'Plans' }} />

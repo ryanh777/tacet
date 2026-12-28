@@ -1,8 +1,10 @@
 import { Link, router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { EmptyState } from '@/components/empty-state';
 import { Button, ErrorText, Screen } from '@/components/form';
+import { MembersButton } from '@/components/header';
 import { IdeaCard } from '@/components/idea-card';
 import { PlanCard } from '@/components/plan-card';
 import { ThemedText } from '@/components/themed-text';
@@ -11,6 +13,8 @@ import { useOnFocus } from '@/hooks/use-on-focus';
 import { errorMessage } from '@/lib/errors';
 import { loadFeed, type Feed, type Idea } from '@/lib/ideas';
 import { useSession } from '@/lib/session';
+
+const NO_IDEAS = 'No open ideas. Post one: nobody will see it was you.';
 
 export default function GroupFeed() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -50,6 +54,15 @@ export default function GroupFeed() {
     return <IdeaCard key={key} idea={idea} response={response} onChange={afterChange} />;
   };
 
+  const newIdea = (
+    <Button
+      title="New idea"
+      onPress={() => router.push({ pathname: '/group/[id]/new-idea', params: { id } })}
+    />
+  );
+  // The large icon is for a page with nothing else on it.
+  const empty = feed?.plans.length === 0 && open.length === 0;
+
   return (
     <Screen onRefresh={load}>
       <Stack.Screen
@@ -57,42 +70,32 @@ export default function GroupFeed() {
           title: feed?.groupName ?? '',
           headerRight: () => (
             <Link href={{ pathname: '/group/[id]/members', params: { id } }} asChild>
-              <Pressable testID="Members" accessibilityRole="button" style={styles.headerButton}>
-                <ThemedText>Members</ThemedText>
-              </Pressable>
+              <MembersButton />
             </Link>
           ),
         }}
-      />
-      <Button
-        title="New idea"
-        onPress={() => router.push({ pathname: '/group/[id]/new-idea', params: { id } })}
       />
       <ErrorText>{notice}</ErrorText>
       <ErrorText>{error}</ErrorText>
       {error && <Button title="Try again" kind="secondary" onPress={load} />}
 
-      {feed && feed.plans.length > 0 && (
-        <>
-          <ThemedText accessibilityRole="header" style={styles.heading}>
-            Plans
-          </ThemedText>
-          {feed.plans.map((plan) => (
-            <PlanCard key={plan.id} plan={plan} userId={userId} onChange={afterChange} />
-          ))}
-        </>
-      )}
+      {feed?.plans.map((plan) => (
+        <PlanCard key={plan.id} plan={plan} userId={userId} onChange={afterChange} />
+      ))}
 
       {feed && (
         <>
-          <ThemedText accessibilityRole="header" style={styles.heading}>
-            Ideas
-          </ThemedText>
-          {open.length === 0 && (
-            <ThemedText themeColor="textSecondary">
-              No open ideas. Post one: nobody will see it was you.
-            </ThemedText>
+          {empty ? (
+            <EmptyState text={NO_IDEAS}>{newIdea}</EmptyState>
+          ) : (
+            <View style={styles.row}>
+              <ThemedText accessibilityRole="header" type="heading">
+                Ideas
+              </ThemedText>
+              {newIdea}
+            </View>
           )}
+          {!empty && open.length === 0 && <ThemedText>{NO_IDEAS}</ThemedText>}
           {open.map(card)}
           {passed.length > 0 && (
             <Button
@@ -109,6 +112,11 @@ export default function GroupFeed() {
 }
 
 const styles = StyleSheet.create({
-  headerButton: { paddingHorizontal: Spacing.two },
-  heading: { fontSize: 22, lineHeight: 28, fontWeight: 700 },
+  row: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.two,
+  },
 });
