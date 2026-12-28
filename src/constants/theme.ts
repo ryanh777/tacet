@@ -1,22 +1,35 @@
 import { Platform } from 'react-native';
 
+// Buttons and cards share these. Add a shade only if none of them will do.
 const cream = '#FFF6E5';
+const sand = '#F3E6CC';
+const lilac = '#CDBFFF';
 const violet = '#5B3FD6';
+const deepViolet = '#3F2A9E';
+const night = '#21145E';
+const nightCard = '#3D2A9A';
+const nightButton = '#5642B8';
 const amber = '#FFB627';
+const red = '#96123A';
+const pink = '#FFC2C7';
+
+/** Yellow means yes: an answer you've given, or a switch that's on. */
+const selected = { selected: amber, selectedText: '#2A1A05' };
 
 // Plans look the same in light and dark mode.
 const plan = {
+  ...selected,
   text: '#2A1A05',
   textSecondary: '#5C3A05',
   background: amber,
-  backgroundElement: '#FFD584',
-  backgroundSelected: '#FFE3AD',
+  backgroundElement: cream,
+  backgroundSelected: lilac,
   primary: violet,
-  primaryText: '#FFFFFF',
-  secondary: '#FFD584',
-  secondaryText: '#2A1A05',
-  danger: '#7D0F31',
-  error: '#7D0F31',
+  primaryText: cream,
+  secondary: cream,
+  secondaryText: deepViolet,
+  danger: red,
+  error: red,
 };
 
 /**
@@ -26,59 +39,63 @@ const plan = {
 export const Colors = {
   light: {
     page: {
+      ...selected,
       text: cream,
       textSecondary: '#E4DAFF',
       background: violet,
-      backgroundElement: '#4529B8',
-      backgroundSelected: '#CDBFFF',
+      backgroundElement: deepViolet,
+      backgroundSelected: lilac,
       primary: cream,
-      primaryText: '#3F2A9E',
-      secondary: '#CDBFFF',
-      secondaryText: '#3F2A9E',
-      danger: '#96123A',
-      error: '#FFD3D6',
+      primaryText: deepViolet,
+      secondary: lilac,
+      secondaryText: deepViolet,
+      danger: red,
+      error: pink,
     },
     card: {
+      ...selected,
       text: '#21164A',
       textSecondary: '#5F5488',
       background: cream,
-      backgroundElement: '#F3E6CC',
-      backgroundSelected: '#CDBFFF',
+      backgroundElement: sand,
+      backgroundSelected: lilac,
       primary: violet,
-      primaryText: '#FFFFFF',
-      secondary: '#E4DAFF',
-      secondaryText: '#3F2A9E',
-      danger: '#96123A',
-      error: '#B3123F',
+      primaryText: cream,
+      secondary: lilac,
+      secondaryText: deepViolet,
+      danger: red,
+      error: red,
     },
     plan,
   },
   dark: {
     page: {
+      ...selected,
       text: cream,
       textSecondary: '#C6BAF2',
-      background: '#21145E',
-      backgroundElement: '#3D2A9A',
+      background: night,
+      backgroundElement: nightCard,
       backgroundSelected: '#6F59D2',
       primary: cream,
-      primaryText: '#3F2A9E',
-      secondary: '#5642B8',
+      primaryText: deepViolet,
+      secondary: nightButton,
       secondaryText: cream,
-      danger: '#FFC2C7',
-      error: '#FFA9B0',
+      danger: pink,
+      error: pink,
     },
     card: {
+      ...selected,
       text: cream,
       textSecondary: '#C6BAF2',
-      background: '#3D2A9A',
-      backgroundElement: '#4D39AE',
+      background: nightCard,
+      backgroundElement: nightButton,
       backgroundSelected: '#6F59D2',
       primary: cream,
-      primaryText: '#21145E',
-      secondary: '#5642B8',
+      primaryText: deepViolet,
+      secondary: nightButton,
       secondaryText: cream,
-      danger: '#FFC2C7',
-      error: '#FFC2C7',
+      danger: pink,
+      error: pink,
     },
     plan,
   },
@@ -89,9 +106,6 @@ export type ThemeColor = keyof typeof Colors.light.page;
 
 /** Every other group in the list, in both modes. */
 export const AlternateGroup = { background: '#A996FF', text: '#1A1138' };
-
-/** For switches and other small touches of the brand yellow. */
-export const Amber = amber;
 
 export const Fonts = Platform.select({
   ios: {

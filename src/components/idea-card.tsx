@@ -90,6 +90,7 @@ export function IdeaCard({ idea, response, onChange }: Props) {
             <View style={styles.grow}>
               <Button
                 title={going ? (changed ? 'Update' : 'You’re in') : 'I’d go'}
+                kind={going && !changed ? 'selected' : 'primary'}
                 onPress={() => respond(picked)}
                 busy={busy}
                 disabled={picked.length === 0 || (going && !changed)}

@@ -67,8 +67,11 @@ export function Field({ label, style, ...props }: TextInputProps & { label: stri
 type ButtonProps = {
   title: string;
   onPress: () => void;
-  /** "text" and "underlined" have no background, for the smaller actions on a card. */
-  kind?: 'primary' | 'secondary' | 'danger' | 'text' | 'underlined';
+  /**
+   * "selected" shows an answer you've already given. "text" and "underlined" have no
+   * background, for the smaller actions on a card.
+   */
+  kind?: 'primary' | 'secondary' | 'danger' | 'selected' | 'text' | 'underlined';
   busy?: boolean;
   disabled?: boolean;
 };
@@ -76,25 +79,40 @@ type ButtonProps = {
 export function Button({ title, onPress, kind = 'primary', busy, disabled }: ButtonProps) {
   const theme = useTheme();
   const plain = kind === 'text' || kind === 'underlined';
+  const selected = kind === 'selected';
+  // An outline, because fading the fill turns it grey against the violet.
+  const outlined = disabled && !busy && !plain && !selected;
   const color = {
     primary: theme.primaryText,
     secondary: theme.secondaryText,
     danger: theme.danger,
+    selected: theme.selectedText,
     text: theme.textSecondary,
     underlined: theme.text,
+  }[kind];
+  const fill = {
+    primary: theme.primary,
+    secondary: theme.secondary,
+    danger: theme.secondary,
+    selected: theme.selected,
+    text: undefined,
+    underlined: undefined,
   }[kind];
   return (
     <Pressable
       testID={title}
       accessibilityRole="button"
       accessibilityLabel={title}
-      accessibilityState={{ disabled: disabled || busy, busy }}
+      accessibilityState={{ disabled: disabled || busy, busy, selected: selected || undefined }}
       disabled={disabled || busy}
       onPress={onPress}
       style={({ pressed }) => [
         plain ? styles.plain : styles.button,
-        !plain && { backgroundColor: kind === 'primary' ? theme.primary : theme.secondary },
-        (pressed || disabled || busy) && styles.dimmed,
+        outlined
+          ? { borderWidth: 2, borderColor: theme.secondary }
+          : { backgroundColor: fill },
+        plain && (pressed || disabled || busy) && styles.dimmed,
+        !plain && pressed && styles.pressed,
       ]}>
       {busy ? (
         <ActivityIndicator color={color} />
@@ -103,9 +121,9 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled }: But
           style={[
             plain ? styles.plainText : styles.buttonText,
             kind === 'underlined' && styles.underlined,
-            { color },
+            { color: outlined ? theme.textSecondary : color },
           ]}>
-          {title}
+          {selected ? `✓ ${title}` : title}
         </ThemedText>
       )}
     </Pressable>
@@ -150,5 +168,6 @@ const styles = StyleSheet.create({
   plainText: { fontWeight: 700 },
   underlined: { fontWeight: 800, textDecorationLine: 'underline' },
   dimmed: { opacity: 0.5 },
+  pressed: { transform: [{ scale: 0.97 }] },
   error: { fontWeight: 700 },
 });
