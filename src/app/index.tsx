@@ -54,15 +54,9 @@ export default function Groups() {
     );
   }
 
-  const buttons = (
-    <>
-      <View style={styles.grow}>
-        <Button title="New group" onPress={() => router.push('/new-group')} />
-      </View>
-      <View style={styles.grow}>
-        <Button title="Join with an invite" kind="secondary" onPress={() => router.push('/join')} />
-      </View>
-    </>
+  const newGroup = <Button title="New group" onPress={() => router.push('/new-group')} />;
+  const joinGroup = (
+    <Button title="Join with an invite" kind="secondary" onPress={() => router.push('/join')} />
   );
 
   return (
@@ -80,7 +74,8 @@ export default function Groups() {
       {error && <Button title="Try again" kind="secondary" onPress={load} />}
       {groups?.length === 0 && (
         <EmptyState text="You’re not in a group yet. Start one, or join with an invite from a friend.">
-          {buttons}
+          {newGroup}
+          {joinGroup}
         </EmptyState>
       )}
       {groups && groups.length > 0 && (
@@ -106,7 +101,12 @@ export default function Groups() {
           ))}
         </>
       )}
-      {(groups ? groups.length > 0 : error) && <View style={styles.buttons}>{buttons}</View>}
+      {(groups ? groups.length > 0 : error) && (
+        <View style={styles.buttons}>
+          <View style={styles.grow}>{newGroup}</View>
+          <View style={styles.grow}>{joinGroup}</View>
+        </View>
+      )}
     </Screen>
   );
 }
@@ -136,7 +136,8 @@ function Row({ title, surface = 'card', alternate, ...props }: RowProps) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 80, paddingHorizontal: 22 },
   rowTitle: { flex: 1, fontSize: 22, lineHeight: 28, fontWeight: 800 },
-  // Side by side when they fit. Larger text sizes put them on two lines.
+  // Only for a row: in a column, iOS stretches it down the screen.
   grow: { flexGrow: 1 },
+  // Side by side when they fit. Larger text sizes put them on two lines.
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
 });
