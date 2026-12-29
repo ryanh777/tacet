@@ -232,7 +232,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: Spacing.two,
   },
-  actions: { flexDirection: 'row', gap: Spacing.two },
+  // Stays on the right when a long name pushes it to its own line.
+  actions: { flexDirection: 'row', gap: Spacing.two, marginLeft: 'auto' },
   name: { fontWeight: 700 },
   code: { fontSize: 20, letterSpacing: 2 },
 });

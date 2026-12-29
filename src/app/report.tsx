@@ -92,7 +92,6 @@ export default function Report() {
         onChangeText={setNote}
         maxLength={1000}
         multiline
-        style={styles.note}
       />
       <ErrorText>{error}</ErrorText>
       <Button title="Send report" onPress={send} busy={busy} disabled={!reason} />
@@ -110,5 +109,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
   },
   label: { flex: 1, fontWeight: 700 },
-  note: { minHeight: 90, textAlignVertical: 'top' },
 });

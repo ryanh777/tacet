@@ -1,6 +1,16 @@
-import { useState, type PropsWithChildren } from 'react';
+import {
+  createContext,
+  use,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+  type PropsWithChildren,
+} from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -19,8 +29,15 @@ type ScreenProps = PropsWithChildren<{
   onRefresh?: () => Promise<void>;
 }>;
 
+type Input = ComponentRef<typeof TextInput>;
+
+/** Scrolls the screen until the whole input is above the keyboard. */
+const RevealContext = createContext<(input: Input) => void>(() => {});
+
 export function Screen({ children, onRefresh }: ScreenProps) {
   const theme = useTheme();
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const offset = useRef(0);
   const [refreshing, setRefreshing] = useState(false);
 
   async function refresh() {
@@ -29,8 +46,22 @@ export function Screen({ children, onRefresh }: ScreenProps) {
     setRefreshing(false);
   }
 
+  const reveal = useCallback((input: Input) => {
+    const keyboard = Keyboard.metrics();
+    if (!keyboard) return;
+    input.measureInWindow((_x, y, _width, height) => {
+      const hidden = y + height + Spacing.three - keyboard.screenY;
+      if (hidden > 0) scroll.current?.scrollTo({ y: offset.current + hidden });
+    });
+  }, []);
+
   return (
     <ScrollView
+      ref={scroll}
+      onScroll={(event) => {
+        offset.current = event.nativeEvent.contentOffset.y;
+      }}
+      scrollEventThrottle={16}
       style={{ backgroundColor: theme.background }}
       contentContainerStyle={styles.screen}
       contentInsetAdjustmentBehavior="automatic"
@@ -41,7 +72,7 @@ export function Screen({ children, onRefresh }: ScreenProps) {
           <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={theme.text} />
         )
       }>
-      {children}
+      <RevealContext value={reveal}>{children}</RevealContext>
     </ScrollView>
   );
 }
@@ -49,15 +80,37 @@ export function Screen({ children, onRefresh }: ScreenProps) {
 export function Field({ label, style, ...props }: TextInputProps & { label: string }) {
   // Fields look like cards, so they stand out from the page.
   const theme = useTheme('card');
+  const input = useRef<Input>(null);
+  const reveal = use(RevealContext);
+  const { multiline } = props;
+
+  // iOS only scrolls far enough to show the first line of a taller input.
+  const revealIfTyping = useCallback(() => {
+    if (multiline && input.current?.isFocused()) reveal(input.current);
+  }, [multiline, reveal]);
+
+  useEffect(() => {
+    const shown = Keyboard.addListener('keyboardDidShow', revealIfTyping);
+    return () => shown.remove();
+  }, [revealIfTyping]);
+
   return (
     <View style={styles.field}>
       <ThemedText type="smallBold">{label}</ThemedText>
       <TextInput
+        ref={input}
+        onFocus={revealIfTyping}
+        onContentSizeChange={revealIfTyping}
         testID={label}
         accessibilityLabel={label}
         placeholderTextColor={theme.textSecondary}
         selectionColor={theme.primary}
-        style={[styles.input, { color: theme.text, backgroundColor: theme.background }, style]}
+        style={[
+          styles.input,
+          { color: theme.text, backgroundColor: theme.background },
+          multiline && styles.multiline,
+          style,
+        ]}
         {...props}
       />
     </View>
@@ -155,6 +208,8 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.rounded,
     fontWeight: 500,
   },
+  // Past this it scrolls inside, so what's being typed stays above the keyboard.
+  multiline: { minHeight: 90, maxHeight: 200, textAlignVertical: 'top' },
   button: {
     minHeight: 50,
     minWidth: 50,

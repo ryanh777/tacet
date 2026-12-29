@@ -74,7 +74,6 @@ export default function NewIdea() {
         onChangeText={setDetails}
         maxLength={2000}
         multiline
-        style={styles.details}
       />
 
       <ThemedText type="smallBold">Times</ThemedText>
@@ -139,7 +138,6 @@ export default function NewIdea() {
 }
 
 const styles = StyleSheet.create({
-  details: { minHeight: 90, textAlignVertical: 'top' },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   grow: { flex: 1 },
   count: { fontSize: 22, lineHeight: 28, fontWeight: 800, minWidth: 32, textAlign: 'center' },
