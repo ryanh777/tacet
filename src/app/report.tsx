@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Alert, Pressable, StyleSheet } from 'react-native';
 
 import { Button, ErrorText, Field, Screen } from '@/components/form';
+import { CheckMark } from '@/components/check-mark';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -31,7 +32,7 @@ type Params = {
 
 export default function Report() {
   const { name, ideaId, going, groupId, memberId } = useLocalSearchParams<Params>();
-  const theme = useTheme();
+  const theme = useTheme('card');
   const [reason, setReason] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -78,10 +79,10 @@ export default function Report() {
             onPress={() => setReason(value)}
             style={[
               styles.reason,
-              { backgroundColor: checked ? theme.backgroundSelected : theme.backgroundElement },
+              { backgroundColor: checked ? theme.backgroundSelected : theme.background },
             ]}>
-            <ThemedText>{checked ? '✓' : '○'}</ThemedText>
-            <ThemedText style={styles.grow}>{label}</ThemedText>
+            <CheckMark checked={checked} surface="card" />
+            <ThemedText style={[styles.label, { color: theme.text }]}>{label}</ThemedText>
           </Pressable>
         );
       })}
@@ -91,7 +92,6 @@ export default function Report() {
         onChangeText={setNote}
         maxLength={1000}
         multiline
-        style={styles.note}
       />
       <ErrorText>{error}</ErrorText>
       <Button title="Send report" onPress={send} busy={busy} disabled={!reason} />
@@ -103,11 +103,10 @@ const styles = StyleSheet.create({
   reason: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.two,
-    minHeight: 44,
-    borderRadius: 10,
+    gap: 10,
+    minHeight: 46,
+    borderRadius: 23,
     paddingHorizontal: Spacing.three,
   },
-  grow: { flex: 1 },
-  note: { minHeight: 90, textAlignVertical: 'top' },
+  label: { flex: 1, fontWeight: 700 },
 });

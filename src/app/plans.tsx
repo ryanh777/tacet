@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react';
 
+import { EmptyState } from '@/components/empty-state';
 import { Button, ErrorText, Screen } from '@/components/form';
 import { PlanCard } from '@/components/plan-card';
-import { ThemedText } from '@/components/themed-text';
 import { useOnFocus } from '@/hooks/use-on-focus';
 import { errorMessage } from '@/lib/errors';
 import { loadPlans, type Plan } from '@/lib/plans';
@@ -39,9 +39,7 @@ export default function Plans() {
       <ErrorText>{error}</ErrorText>
       {error && <Button title="Try again" kind="secondary" onPress={load} />}
       {plans?.length === 0 && (
-        <ThemedText themeColor="textSecondary">
-          No plans yet. An idea becomes a plan when enough people can make the same time.
-        </ThemedText>
+        <EmptyState text="No plans yet. An idea becomes a plan when enough people can make the same time." />
       )}
       {plans?.map((plan) => (
         <PlanCard key={plan.id} plan={plan} userId={userId} showGroup onChange={afterChange} />

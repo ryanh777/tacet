@@ -1,14 +1,14 @@
-/**
- * Learn more about light and dark modes:
- * https://docs.expo.dev/guides/color-schemes/
- */
+import { createContext, use } from 'react';
 
-import { Colors } from '@/constants/theme';
+import { Colors, type Surface } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
-export function useTheme() {
-  const scheme = useColorScheme();
-  const theme = scheme === 'dark' ? 'dark' : 'light';
+/** What the components inside are drawn on. Set by `Card`. */
+export const SurfaceContext = createContext<Surface>('page');
 
-  return Colors[theme];
+/** The colors for the current surface, or for the one you name. */
+export function useTheme(surface?: Surface) {
+  const scheme = useColorScheme();
+  const current = use(SurfaceContext);
+  return Colors[scheme === 'dark' ? 'dark' : 'light'][surface ?? current];
 }

@@ -3,9 +3,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { Card } from '@/components/card';
 import { Button, ErrorText, Field, Screen } from '@/components/form';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { formatSlot, tomorrowEvening } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
@@ -16,6 +18,7 @@ const MAX_SLOTS = 10;
 
 export default function NewIdea() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const theme = useTheme('card');
   const [title, setTitle] = useState('');
   const [place, setPlace] = useState('');
   const [details, setDetails] = useState('');
@@ -71,48 +74,52 @@ export default function NewIdea() {
         onChangeText={setDetails}
         maxLength={2000}
         multiline
-        style={styles.details}
       />
 
       <ThemedText type="smallBold">Times</ThemedText>
-      {slots.map((time) => (
-        <View key={time} style={styles.row}>
-          <ThemedText style={styles.grow}>{formatSlot(new Date(time))}</ThemedText>
-          <Button
-            title="Remove"
-            kind="secondary"
-            onPress={() => setSlots(slots.filter((slot) => slot !== time))}
-          />
-        </View>
-      ))}
-      {slots.length < MAX_SLOTS && (
-        <>
-          <DateTimePicker
-            value={picked}
-            mode="datetime"
-            minimumDate={new Date()}
-            onValueChange={(_event, date) => setPicked(date)}
-          />
-          <Button title="Add this time" kind="secondary" onPress={addSlot} />
-        </>
-      )}
+      <Card>
+        {slots.map((time) => (
+          <View key={time} style={styles.row}>
+            <ThemedText style={styles.grow}>{formatSlot(new Date(time))}</ThemedText>
+            <Button
+              title="Remove"
+              kind="secondary"
+              onPress={() => setSlots(slots.filter((slot) => slot !== time))}
+            />
+          </View>
+        ))}
+        {slots.length < MAX_SLOTS && (
+          <>
+            <DateTimePicker
+              value={picked}
+              mode="datetime"
+              accentColor={theme.primary}
+              minimumDate={new Date()}
+              onValueChange={(_event, date) => setPicked(date)}
+            />
+            <Button title="Add this time" kind="secondary" onPress={addSlot} />
+          </>
+        )}
+      </Card>
 
       <ThemedText type="smallBold">How many people does it need, including you?</ThemedText>
-      <View style={styles.row}>
-        <Button
-          title="−"
-          kind="secondary"
-          disabled={minPeople <= MIN_PEOPLE}
-          onPress={() => setMinPeople(minPeople - 1)}
-        />
-        <ThemedText style={styles.count}>{minPeople}</ThemedText>
-        <Button
-          title="+"
-          kind="secondary"
-          disabled={minPeople >= MAX_PEOPLE}
-          onPress={() => setMinPeople(minPeople + 1)}
-        />
-      </View>
+      <Card>
+        <View style={styles.row}>
+          <Button
+            title="−"
+            kind="secondary"
+            disabled={minPeople <= MIN_PEOPLE}
+            onPress={() => setMinPeople(minPeople - 1)}
+          />
+          <ThemedText style={styles.count}>{minPeople}</ThemedText>
+          <Button
+            title="+"
+            kind="secondary"
+            disabled={minPeople >= MAX_PEOPLE}
+            onPress={() => setMinPeople(minPeople + 1)}
+          />
+        </View>
+      </Card>
 
       <ErrorText>{error}</ErrorText>
       <Button
@@ -131,8 +138,7 @@ export default function NewIdea() {
 }
 
 const styles = StyleSheet.create({
-  details: { minHeight: 90, textAlignVertical: 'top' },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   grow: { flex: 1 },
-  count: { fontSize: 22, minWidth: 32, textAlign: 'center' },
+  count: { fontSize: 22, lineHeight: 28, fontWeight: 800, minWidth: 32, textAlign: 'center' },
 });

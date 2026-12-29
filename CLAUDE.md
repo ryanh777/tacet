@@ -44,8 +44,9 @@ never receive it. If a request would weaken anonymity, say so before building it
 
 ## App code
 
-- Reuse `Screen`, `Field`, `Button` and `ErrorText` from `src/components/form.tsx`, and `ThemedText`,
-  `ThemedView`, `useTheme` and `Spacing` for styling. Check light and dark mode.
+- Reuse `Screen`, `Field`, `Button` and `ErrorText` from `src/components/form.tsx`, and `Card`,
+  `ThemedText`, `useTheme` and `Spacing` for styling. Colors depend on whether something sits on the
+  page or a card, so take them from `useTheme`. Check light and dark mode.
 - Show errors with `errorMessage()`. Load screen data with `useOnFocus`, not `useFocusEffect`.
 - Register each new screen in `src/app/_layout.tsx`, inside the right `Stack.Protected` guard.
 - Write for friends, not developers: short, plain sentences with curly quotes (’ “ ”).

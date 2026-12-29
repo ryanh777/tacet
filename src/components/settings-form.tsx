@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 
+import { Card } from '@/components/card';
 import { Button, ErrorText, Field } from '@/components/form';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { errorMessage } from '@/lib/errors';
 import { usePermission } from '@/lib/push';
 import { supabase } from '@/lib/supabase';
@@ -26,6 +28,7 @@ export function SettingsForm() {
   const [interests, setInterests] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const theme = useTheme();
   const { permission, turnOn } = usePermission();
 
   const load = useCallback(async () => {
@@ -105,18 +108,21 @@ export function SettingsForm() {
           />
         </>
       )}
-      {kinds.map(([key, label]) => (
-        <View key={key} style={styles.row}>
-          <ThemedText style={styles.label}>{label}</ThemedText>
-          <Switch
-            testID={label}
-            accessibilityLabel={label}
-            value={settings[key]}
-            disabled={busy}
-            onValueChange={(value) => save({ ...settings, [key]: value })}
-          />
-        </View>
-      ))}
+      <Card>
+        {kinds.map(([key, label]) => (
+          <View key={key} style={styles.row}>
+            <ThemedText style={styles.label}>{label}</ThemedText>
+            <Switch
+              testID={label}
+              accessibilityLabel={label}
+              value={settings[key]}
+              disabled={busy}
+              trackColor={{ true: theme.selected }}
+              onValueChange={(value) => save({ ...settings, [key]: value })}
+            />
+          </View>
+        ))}
+      </Card>
       <ErrorText>{error}</ErrorText>
     </>
   );
@@ -124,5 +130,5 @@ export function SettingsForm() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  label: { flex: 1 },
+  label: { flex: 1, fontWeight: 700 },
 });

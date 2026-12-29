@@ -3,9 +3,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert, Share, StyleSheet, View } from 'react-native';
 
+import { Card } from '@/components/card';
 import { Button, ErrorText, Screen } from '@/components/form';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useOnFocus } from '@/hooks/use-on-focus';
 import { errorMessage } from '@/lib/errors';
@@ -142,11 +142,13 @@ export default function Members() {
       {error && <Button title="Try again" kind="secondary" onPress={load} />}
       {group && invite && (
         <>
-          <ThemedText type="smallBold">Members</ThemedText>
-          <ThemedView type="backgroundElement" style={styles.card}>
+          <ThemedText accessibilityRole="header" type="smallBold">
+            Members
+          </ThemedText>
+          <Card>
             {group.members.map((member) => (
               <View key={member.id} style={styles.member}>
-                <ThemedText>
+                <ThemedText style={styles.name}>
                   {member.name}
                   {member.id === userId ? ' (you)' : ''}
                   {member.id === group.ownerId ? ' · owner' : ''}
@@ -170,15 +172,17 @@ export default function Members() {
                 )}
               </View>
             ))}
-          </ThemedView>
+          </Card>
 
           {group.removed.length > 0 && (
             <>
-              <ThemedText type="smallBold">Removed</ThemedText>
-              <ThemedView type="backgroundElement" style={styles.card}>
+              <ThemedText accessibilityRole="header" type="smallBold">
+                Removed
+              </ThemedText>
+              <Card>
                 {group.removed.map((member) => (
                   <View key={member.id} style={styles.member}>
-                    <ThemedText>{member.name}</ThemedText>
+                    <ThemedText style={styles.name}>{member.name}</ThemedText>
                     <Button
                       title="Allow back"
                       kind="secondary"
@@ -186,22 +190,24 @@ export default function Members() {
                     />
                   </View>
                 ))}
-              </ThemedView>
+              </Card>
               <ThemedText type="small" themeColor="textSecondary">
                 Only you can see this list. Someone you allow back still needs a new invite.
               </ThemedText>
             </>
           )}
 
-          <ThemedText type="smallBold">Invite friends</ThemedText>
-          <ThemedView type="backgroundElement" style={styles.card}>
+          <ThemedText accessibilityRole="header" type="smallBold">
+            Invite friends
+          </ThemedText>
+          <Card>
             <ThemedText selectable style={styles.code}>
               {invite.code}
             </ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               Works until {new Date(invite.expires_at).toLocaleDateString()}
             </ThemedText>
-          </ThemedView>
+          </Card>
           <Button title="Share invite" onPress={() => share(invite.code, group.name)} />
           <Button
             title={copied ? 'Link copied' : 'Copy link'}
@@ -219,7 +225,6 @@ export default function Members() {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 12, padding: Spacing.three, gap: Spacing.two },
   member: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -227,6 +232,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: Spacing.two,
   },
-  actions: { flexDirection: 'row' },
+  // Stays on the right when a long name pushes it to its own line.
+  actions: { flexDirection: 'row', gap: Spacing.two, marginLeft: 'auto' },
+  name: { fontWeight: 700 },
   code: { fontSize: 20, letterSpacing: 2 },
 });
